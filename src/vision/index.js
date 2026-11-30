@@ -19,6 +19,8 @@ export {
 
 export { LANDMARKS, calculateAngle, analyzeSquatPose } from './squatAnalysis.js';
 
+export { EXERCISE_CONFIGS, analyzeExercisePose } from './exerciseAnalysis.js';
+
 export { createRepCounter } from './repCounter.js';
 
 export { drawPoseOverlay } from './poseOverlay.js';

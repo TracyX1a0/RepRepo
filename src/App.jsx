@@ -1,8 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
-import { initializePoseLandmarker, startPoseDetection } from './vision/poseDetection.js'
-import { analyzeSquatPose } from './vision/squatAnalysis.js'
-import { createRepCounter } from './vision/repCounter.js'
-import { drawPoseOverlay } from './vision/poseOverlay.js'
+import {
+  initializePoseLandmarker,
+  startPoseDetection,
+  EXERCISE_CONFIGS,
+  analyzeExercisePose,
+  createRepCounter,
+  drawPoseOverlay,
+} from './vision/index.js'
 import './App.css'
 
 const styles = {
@@ -37,6 +41,25 @@ const styles = {
   value: {
     fontWeight: 700,
   },
+  exerciseButtons: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '8px',
+    marginBottom: '16px',
+  },
+  exerciseButton: {
+    padding: '10px 16px',
+    fontSize: '1.1rem',
+    cursor: 'pointer',
+    borderRadius: '8px',
+    border: '2px solid #888',
+  },
+  exerciseButtonActive: {
+    background: '#4ade80',
+    color: '#000',
+    borderColor: '#4ade80',
+    fontWeight: 700,
+  },
   reset: {
     marginTop: '16px',
     padding: '12px 24px',
@@ -51,10 +74,12 @@ function App() {
   const poseLandmarkerRef = useRef(null)
   const latestLandmarksRef = useRef(null)
   const repCounterRef = useRef(createRepCounter())
+  const [selectedExercise, setSelectedExercise] = useState('squat')
+  const selectedExerciseRef = useRef('squat')
   const [trackingState, setTrackingState] = useState({
     reps: 0,
     phase: 'standing',
-    kneeAngle: null,
+    primaryAngle: null,
     depthPercent: 0,
     isVisible: false,
   })
@@ -107,23 +132,26 @@ function App() {
           (landmarks) => {
             latestLandmarksRef.current = landmarks
 
-            const squatData = analyzeSquatPose(landmarks)
+            const exerciseData = analyzeExercisePose(
+              landmarks,
+              selectedExerciseRef.current
+            )
             drawPoseOverlay(
               canvasRef.current,
               videoRef.current,
               landmarks,
-              squatData
+              exerciseData
             )
-            const repState = repCounterRef.current.update(squatData)
+            const repState = repCounterRef.current.update(exerciseData)
 
             frameCount++
             if (repState.justCompletedRep || frameCount % 5 === 0) {
               setTrackingState({
                 reps: repState.reps,
                 phase: repState.phase,
-                kneeAngle: squatData?.kneeAngle ?? null,
-                depthPercent: squatData?.depthPercent ?? 0,
-                isVisible: squatData?.isVisible ?? false,
+                primaryAngle: exerciseData?.primaryAngle ?? null,
+                depthPercent: exerciseData?.depthPercent ?? 0,
+                isVisible: exerciseData?.isVisible ?? false,
               })
             }
           }
@@ -150,7 +178,26 @@ function App() {
     setTrackingState((prev) => ({ ...prev, reps: 0, phase: 'standing' }))
   }
 
-  const { reps, phase, kneeAngle, depthPercent, isVisible } = trackingState
+  function handleExerciseChange(newKey) {
+    setSelectedExercise(newKey)
+    selectedExerciseRef.current = newKey
+
+    const cfg = EXERCISE_CONFIGS[newKey]
+    repCounterRef.current = createRepCounter({
+      startAngle: cfg.startAngle,
+      bottomAngle: cfg.bottomAngle,
+    })
+
+    setTrackingState({
+      reps: 0,
+      phase: 'standing',
+      primaryAngle: null,
+      depthPercent: 0,
+      isVisible: false,
+    })
+  }
+
+  const { reps, phase, primaryAngle, depthPercent, isVisible } = trackingState
 
   return (
     <main style={styles.container}>
@@ -175,6 +222,21 @@ function App() {
       </div>
 
       <section style={styles.panel}>
+        <div style={styles.exerciseButtons}>
+          {Object.entries(EXERCISE_CONFIGS).map(([key, cfg]) => (
+            <button
+              key={key}
+              type="button"
+              style={{
+                ...styles.exerciseButton,
+                ...(key === selectedExercise ? styles.exerciseButtonActive : {}),
+              }}
+              onClick={() => handleExerciseChange(key)}
+            >
+              {cfg.label}
+            </button>
+          ))}
+        </div>
         <div style={styles.row}>
           <span>Reps</span>
           <span style={styles.value}>{reps}</span>
@@ -184,9 +246,9 @@ function App() {
           <span style={styles.value}>{phase}</span>
         </div>
         <div style={styles.row}>
-          <span>Knee Angle</span>
+          <span>Joint Angle</span>
           <span style={styles.value}>
-            {kneeAngle !== null ? `${kneeAngle}°` : '--'}
+            {primaryAngle !== null ? `${primaryAngle}°` : '--'}
           </span>
         </div>
         <div style={styles.row}>
@@ -194,8 +256,10 @@ function App() {
           <span style={styles.value}>{depthPercent}%</span>
         </div>
         <div style={styles.row}>
-          <span>Full Body Visible</span>
-          <span style={styles.value}>{isVisible ? 'Yes' : 'No - step back'}</span>
+          <span>Joints Visible</span>
+          <span style={styles.value}>
+            {isVisible ? 'Yes' : 'No - adjust frame'}
+          </span>
         </div>
         <button type="button" style={styles.reset} onClick={handleReset}>
           Reset

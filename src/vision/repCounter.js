@@ -1,30 +1,36 @@
 /**
- * Creates a squat rep counter that tracks phase transitions from knee angle.
+ * Creates a rep counter that tracks phase transitions from a primary joint
+ * angle (`primaryAngle`, falling back to `kneeAngle` for squats).
  *
+ * @param {{startAngle?: number, bottomAngle?: number, hysteresis?: number}} [options]
+ *   startAngle: angle at or above which the rep starts/ends (default 160).
+ *   bottomAngle: angle at or below which the bottom is reached (default 110).
+ *   hysteresis: degrees above bottomAngle required to leave the bottom (default 5).
  * @returns {{
- *   update: (squatData: object|null) => {reps: number, phase: string, reachedBottom: boolean, justCompletedRep: boolean},
+ *   update: (exerciseData: object|null) => {reps: number, phase: string, reachedBottom: boolean, justCompletedRep: boolean},
  *   reset: () => {reps: number, phase: string, reachedBottom: boolean, justCompletedRep: boolean}
  * }}
  */
-export function createRepCounter() {
+export function createRepCounter(options = {}) {
+  const { startAngle = 160, bottomAngle = 110, hysteresis = 5 } = options;
+
   let reps = 0;
   let phase = "standing"; // "standing" | "descending" | "bottom" | "ascending"
   let reachedBottom = false;
   let minKneeAngle = 180;
 
-  function update(squatData) {
+  function update(exerciseData) {
     let justCompletedRep = false;
+    const angle = exerciseData?.primaryAngle ?? exerciseData?.kneeAngle ?? null;
 
-    if (!squatData || !squatData.isVisible || squatData.kneeAngle === null) {
+    if (!exerciseData || !exerciseData.isVisible || angle === null) {
       return { reps, phase, reachedBottom, justCompletedRep };
     }
 
-    const { kneeAngle } = squatData;
-
     if (phase === "standing") {
-      if (kneeAngle < 160) {
-        minKneeAngle = kneeAngle;
-        if (kneeAngle <= 110) {
+      if (angle < startAngle) {
+        minKneeAngle = angle;
+        if (angle <= bottomAngle) {
           phase = "bottom";
           reachedBottom = true;
         } else {
@@ -32,25 +38,25 @@ export function createRepCounter() {
         }
       }
     } else if (phase === "descending") {
-      minKneeAngle = Math.min(minKneeAngle, kneeAngle);
-      if (kneeAngle <= 110) {
+      minKneeAngle = Math.min(minKneeAngle, angle);
+      if (angle <= bottomAngle) {
         phase = "bottom";
         reachedBottom = true;
-      } else if (kneeAngle >= 160) {
+      } else if (angle >= startAngle) {
         // Incomplete squat: do not count a rep.
         phase = "standing";
         reachedBottom = false;
         minKneeAngle = 180;
       }
     } else if (phase === "bottom") {
-      minKneeAngle = Math.min(minKneeAngle, kneeAngle);
-      if (kneeAngle > 115) {
+      minKneeAngle = Math.min(minKneeAngle, angle);
+      if (angle > bottomAngle + hysteresis) {
         phase = "ascending";
       }
     } else if (phase === "ascending") {
-      if (kneeAngle <= 110) {
+      if (angle <= bottomAngle) {
         phase = "bottom";
-      } else if (kneeAngle >= 160) {
+      } else if (angle >= startAngle) {
         if (reachedBottom) reps += 1;
         justCompletedRep = reachedBottom;
         phase = "standing";
