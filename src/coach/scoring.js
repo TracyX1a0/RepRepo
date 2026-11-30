@@ -1,13 +1,33 @@
 /**
- * Form score: PLACEHOLDER, to be implemented with Kiro from the
- * coach-interface spec (task: "Implement the form score").
+ * Form Score: computes session quality based on detected mistakes.
  *
- * Contract used by useCoachSession:
- *   computeFormScore(mistakes: {type: string}[]) -> integer from 0 to 100
+ * Implements R4 (Form Score — Session-Based Quality Metric) from the coach-interface spec.
  *
- * This placeholder always returns 100.
+ * @param {Array<{type: string}>} mistakes - Array of mistakes detected during session
+ * @returns {number} Form score, integer from 0 to 100
+ *
+ * Algorithm:
+ *   - Start with 100 points
+ *   - Subtract 5 points for each 'shallow' mistake (rep didn't reach full depth)
+ *   - Subtract 5 points for each 'tooFast' mistake (rep completed too quickly)
+ *   - Clamp result to [0, 100]
+ *   - 'outOfFrame' mistakes are never included in the mistakes list and cost nothing
+ *
+ * Properties:
+ *   - Deterministic: same mistakes always produce same score
+ *   - Both shallow and tooFast penalties are equal: 5 points each
+ *   - Result is always an integer in [0, 100]
  */
-// eslint-disable-next-line no-unused-vars
 export function computeFormScore(mistakes) {
-  return 100
+  let score = 100
+
+  // Deduct 5 points for each scored mistake (shallow, tooFast)
+  for (const mistake of mistakes) {
+    if (mistake.type === 'shallow' || mistake.type === 'tooFast') {
+      score -= 5
+    }
+  }
+
+  // Clamp to [0, 100]
+  return Math.max(0, Math.min(100, score))
 }

@@ -1,0 +1,24 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint coach on save",
+      "trigger": "PostFileSave",
+      "matcher": "src/coach/.*\\.(js|jsx)$",
+      "action": {
+        "type": "command",
+        "command": "npx eslint src/coach"
+      }
+    },
+    {
+      "name": "Run coach tests on save",
+      "trigger": "PostFileSave",
+      "matcher": "src/coach/.*\\.(js|jsx)$",
+      "action": {
+        "type": "command",
+        "command": "npm test"
+      },
+      "timeout": 120
+    }
+  ]
+}
