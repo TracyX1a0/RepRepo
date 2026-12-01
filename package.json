@@ -8,10 +8,13 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test src/coach src/vision"
+    "test": "node --test src/coach src/vision src/memory"
   },
   "dependencies": {
+    "@isomorphic-git/lightning-fs": "^4.10.5",
     "@mediapipe/tasks-vision": "^1.2.3",
+    "buffer": "^6.0.3",
+    "isomorphic-git": "^1.44.19",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
