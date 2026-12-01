@@ -82,7 +82,7 @@ export function SummaryPanel({ summary, onRestart, saveState, saveError, onRetry
 
       {/* Session comparison delta */}
       {comparison && (
-        <HistoryPanel comparison={comparison} current={summary} />
+        <HistoryPanel comparison={comparison} current={summary} hold={hold} />
       )}
 
       <button type="button" className="btn btn--primary btn--big" onClick={onRestart}>
