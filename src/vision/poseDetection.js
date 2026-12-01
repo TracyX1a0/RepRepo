@@ -19,7 +19,9 @@ export async function initializePoseLandmarker() {
   try {
     vision = await FilesetResolver.forVisionTasks(WASM_CDN);
   } catch (err) {
-    throw new Error(`Failed to load MediaPipe WASM files: ${err.message}`);
+    throw new Error(`Failed to load MediaPipe WASM files: ${err.message}`, {
+      cause: err,
+    });
   }
 
   // Try GPU first, then fall back to CPU.
@@ -50,7 +52,9 @@ export async function initializePoseLandmarker() {
       }
 
       // CPU also failed — nothing left to try.
-      throw new Error(`Failed to initialize PoseLandmarker: ${err.message}`);
+      throw new Error(`Failed to initialize PoseLandmarker: ${err.message}`, {
+        cause: err,
+      });
     }
   }
 }
