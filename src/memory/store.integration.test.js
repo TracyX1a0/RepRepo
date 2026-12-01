@@ -53,6 +53,16 @@ test('session storage includes only the defined summary fields', async () => {
   })
 })
 
+test('plank hold duration is preserved in committed records', async () => {
+  await withRepo(async (ctx) => {
+    const plank = { ...record, exercise: 'plank', reps: 0, holdSec: 42 }
+    await saveSession(ctx, plank)
+    const [saved] = await loadHistory(ctx)
+    assert.equal(saved.holdSec, 42)
+    assert.equal(saved.exercise, 'plank')
+  })
+})
+
 test('a post-commit flush failure is reported and retry reuses the committed session', async () => {
   let flushes = 0
   const storage = { promises: { ...fs.promises, async flush() {

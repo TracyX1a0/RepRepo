@@ -4,10 +4,13 @@ import {
   startPoseDetection,
   EXERCISE_CONFIGS,
   analyzeExercisePose,
+  analyzePlankPose,
   createRepCounter,
+  createHoldTimer,
   drawPoseOverlay,
 } from '../vision/index.js'
 import { createMistakeDetector } from './mistakeDetector.js'
+import { createHoldDetector } from './holdDetector.js'
 import { createVoiceCoach } from './voiceCoach.js'
 import { computeFormScore } from './scoring.js'
 import { buildSessionRecord } from './session.js'
@@ -18,15 +21,43 @@ const UI_UPDATE_EVERY_N_FRAMES = 4
 const INITIAL_LIVE = {
   reps: 0,
   phase: 'standing',
+  holdSec: 0,
+  holding: false,
+  fault: null,
   primaryAngle: null,
   depthPercent: 0,
   isVisible: false,
+}
+
+function configFor(exercise) {
+  return EXERCISE_CONFIGS[exercise] || EXERCISE_CONFIGS.squat
+}
+
+/** Rep exercises go through the rep counter; hold exercises (plank) through the hold timer. */
+export function isHoldExercise(exercise) {
+  return configFor(exercise).mode === 'hold'
+}
+
+function analyze(landmarks, exercise) {
+  return isHoldExercise(exercise)
+    ? analyzePlankPose(landmarks, configFor(exercise))
+    : analyzeExercisePose(landmarks, exercise)
+}
+
+/** Pose numbers shown in every state: angle, depth or body-line bar, tracking. */
+function poseView(data) {
+  return {
+    primaryAngle: data?.primaryAngle ?? data?.bodyAngle ?? null,
+    depthPercent: data?.depthPercent ?? 0,
+    isVisible: data?.isVisible ?? false,
+  }
 }
 
 /**
  * Runs one coaching session on top of the Vision Engine.
  *
  * status: 'idle' -> 'countdown' -> 'active' -> 'summary' -> 'idle'
+ * Rep exercises count reps; hold exercises (config.mode === 'hold') time the hold.
  * engine: 'loading' | 'ready' | 'error' (camera + MediaPipe)
  *
  * @param {{exercise: string, onSessionEnd?: (record: import('./session.js').SessionRecord) => void}} params
@@ -49,6 +80,8 @@ export function useCoachSession({ exercise, onSessionEnd }) {
   const onSessionEndRef = useRef(onSessionEnd)
   const counterRef = useRef(createRepCounter())
   const detectorRef = useRef(createMistakeDetector())
+  const holdTimerRef = useRef(createHoldTimer())
+  const holdDetectorRef = useRef(createHoldDetector())
   const voiceRef = useRef(null)
   const mistakesRef = useRef([])
   const startedAtRef = useRef({ iso: null, perf: 0 })
@@ -77,43 +110,45 @@ export function useCoachSession({ exercise, onSessionEnd }) {
     let frame = 0
 
     function onFrame(landmarks) {
-      const data = analyzeExercisePose(landmarks, exerciseRef.current)
+      const exercise = exerciseRef.current
+      const data = analyze(landmarks, exercise)
       drawPoseOverlay(canvasRef.current, videoRef.current, landmarks, data)
       frame += 1
 
       if (statusRef.current !== 'active') {
         if (frame % UI_UPDATE_EVERY_N_FRAMES === 0) {
-          setLive((prev) => ({
-            ...prev,
-            primaryAngle: data?.primaryAngle ?? null,
-            depthPercent: data?.depthPercent ?? 0,
-            isVisible: data?.isVisible ?? false,
-          }))
+          setLive((prev) => ({ ...prev, ...poseView(data) }))
         }
         return
       }
 
       const now = performance.now()
-      const repState = counterRef.current.update(data)
-      const event = detectorRef.current.update(data, repState, now)
+      let event
+      let progress
+      let changed = false
+
+      if (isHoldExercise(exercise)) {
+        const { holdMs, holding } = holdTimerRef.current.update(data, now)
+        event = holdDetectorRef.current.update(data, now)
+        progress = { reps: 0, phase: holding ? 'holding' : 'standing', holdSec: Math.floor(holdMs / 1000), holding, fault: data?.fault ?? null }
+      } else {
+        const repState = counterRef.current.update(data)
+        event = detectorRef.current.update(data, repState, now)
+        progress = { reps: repState.reps, phase: repState.phase, holdSec: 0, holding: false, fault: null }
+        changed = repState.justCompletedRep
+      }
 
       if (event) {
         const t = Math.round((now - startedAtRef.current.perf) / 100) / 10
         if (event.scored) {
-          mistakesRef.current.push({ type: event.type, t, rep: repState.reps })
+          mistakesRef.current.push({ type: event.type, t, rep: progress.reps })
         }
         setLastCue({ ...event, id: now })
         voiceRef.current?.say(event.cue)
       }
 
-      if (event || repState.justCompletedRep || frame % UI_UPDATE_EVERY_N_FRAMES === 0) {
-        setLive({
-          reps: repState.reps,
-          phase: repState.phase,
-          primaryAngle: data?.primaryAngle ?? null,
-          depthPercent: data?.depthPercent ?? 0,
-          isVisible: data?.isVisible ?? false,
-        })
+      if (event || changed || frame % UI_UPDATE_EVERY_N_FRAMES === 0) {
+        setLive({ ...progress, ...poseView(data) })
       }
     }
 
@@ -174,7 +209,7 @@ export function useCoachSession({ exercise, onSessionEnd }) {
   const start = useCallback(() => {
     if (engine !== 'ready' || statusRef.current !== 'idle') return
 
-    const config = EXERCISE_CONFIGS[exerciseRef.current] || EXERCISE_CONFIGS.squat
+    const config = configFor(exerciseRef.current)
     counterRef.current = createRepCounter({
       startAngle: config.startAngle,
       bottomAngle: config.bottomAngle,
@@ -183,6 +218,8 @@ export function useCoachSession({ exercise, onSessionEnd }) {
       exercise: exerciseRef.current,
       startAngle: config.startAngle,
     })
+    holdTimerRef.current = createHoldTimer()
+    holdDetectorRef.current = createHoldDetector()
     voiceRef.current = voiceRef.current || createVoiceCoach()
     mistakesRef.current = []
 
@@ -215,11 +252,15 @@ export function useCoachSession({ exercise, onSessionEnd }) {
     }
     if (statusRef.current !== 'active') return
 
-    const { reps } = counterRef.current.update(null)
+    const hold = isHoldExercise(exerciseRef.current)
+    // Passing no pose data reads the totals without counting anything new.
+    const reps = hold ? 0 : counterRef.current.update(null).reps
+    const holdSec = hold ? Math.floor(holdTimerRef.current.update(null, performance.now()).holdMs / 1000) : 0
     const mistakes = [...mistakesRef.current]
     const record = buildSessionRecord({
       exercise: exerciseRef.current,
       reps,
+      holdSec,
       mistakes,
       score: computeFormScore(mistakes),
       startedAt: startedAtRef.current.iso,

@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test src/coach src/memory"
+    "test": "node --test src/coach src/vision src/memory"
   },
   "dependencies": {
     "@isomorphic-git/lightning-fs": "^4.10.5",
