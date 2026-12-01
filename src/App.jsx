@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useCoachSession } from './coach/useCoachSession.js'
+import { useMemory } from './memory/useMemory.js'
 import { CameraStage } from './coach/components/CameraStage.jsx'
 import { StartPanel } from './coach/components/StartPanel.jsx'
 import { LivePanel } from './coach/components/LivePanel.jsx'
@@ -9,10 +10,13 @@ import './coach/coach.css'
 function App() {
   const [exercise, setExercise] = useState('squat')
 
-  // Progress Memory (Tracy) plugs in here: save `record` as JSON and commit it.
+  const memory = useMemory()
+
+  const { saveSession, saveState, saveError, retry, comparison } = memory
+
   const handleSessionEnd = useCallback((record) => {
-    console.info('[session ended]', record)
-  }, [])
+    saveSession(record)
+  }, [saveSession])
 
   const session = useCoachSession({ exercise, onSessionEnd: handleSessionEnd })
   const { status, live } = session
@@ -59,7 +63,14 @@ function App() {
         )}
 
         {status === 'summary' && session.summary && (
-          <SummaryPanel summary={session.summary} onRestart={session.backToStart} />
+          <SummaryPanel
+            summary={session.summary}
+            onRestart={session.backToStart}
+            saveState={saveState}
+            saveError={saveError}
+            onRetry={retry}
+            comparison={comparison}
+          />
         )}
       </main>
     </div>
