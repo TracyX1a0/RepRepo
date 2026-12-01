@@ -1,6 +1,7 @@
 import { EXERCISE_CONFIGS } from '../../vision/index.js'
 import { MISTAKE_LABELS } from '../mistakeDetector.js'
 import { countMistakes, formatDuration } from '../session.js'
+import { isHoldExercise } from '../useCoachSession.js'
 
 function scoreTone(score) {
   if (score >= 90) return 'great'
@@ -12,6 +13,7 @@ export function SummaryPanel({ summary, onRestart }) {
   const label = EXERCISE_CONFIGS[summary.exercise]?.label ?? summary.exercise
   const counts = Object.entries(countMistakes(summary.mistakes))
   const tone = scoreTone(summary.score)
+  const hold = isHoldExercise(summary.exercise)
 
   return (
     <section className="panel panel--summary" aria-labelledby="summary-title">
@@ -27,8 +29,8 @@ export function SummaryPanel({ summary, onRestart }) {
 
       <dl className="summary__grid">
         <div>
-          <dt>Reps</dt>
-          <dd>{summary.reps}</dd>
+          <dt>{hold ? 'Held' : 'Reps'}</dt>
+          <dd>{hold ? formatDuration(summary.holdSec) : summary.reps}</dd>
         </div>
         <div>
           <dt>Mistakes</dt>

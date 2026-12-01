@@ -144,4 +144,4 @@ Task: modify `src/coach/useCoachSession.js` and components to support hold exerc
 - [x] E9: Update vision/index.js exports
 - [x] T1: Write property tests for hold timer, plank analysis, hold detector, score bounds
 - [x] T2: Update package.json test script
-- [ ] UI (manual): Caleb integrates hold mode in useCoachSession + UI
+- [x] UI (manual): Caleb integrates hold mode in useCoachSession + UI
