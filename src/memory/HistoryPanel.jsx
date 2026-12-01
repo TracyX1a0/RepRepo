@@ -8,12 +8,16 @@
 import './memory.css'
 
 /**
- * @param {{ comparison: { prev: object, repDelta: number, scoreDelta: number }|null, current: object }} props
+ * @param {{ comparison: { prev: object, repDelta: number, scoreDelta: number }|null, current: object, hold?: boolean }} props
  */
-export function HistoryPanel({ comparison, current }) {
+export function HistoryPanel({ comparison, current, hold = false }) {
   if (!comparison) return null
 
   const { prev, repDelta, scoreDelta } = comparison
+  const previousValue = hold ? (prev.holdSec ?? 0) : prev.reps
+  const currentValue = hold ? (current.holdSec ?? 0) : current.reps
+  const delta = hold ? currentValue - previousValue : repDelta
+  const unit = hold ? ' s' : ''
 
   return (
     <div className="history-panel">
@@ -23,11 +27,11 @@ export function HistoryPanel({ comparison, current }) {
 
       <div className="history-panel__rows">
         <div className="history-panel__row">
-          <span className="history-panel__label">Reps</span>
+          <span className="history-panel__label">{hold ? 'Held' : 'Reps'}</span>
           <span className="history-panel__values">
-            {prev.reps} &rarr; {current.reps}&nbsp;
-            <span style={{ color: deltaColor(repDelta) }}>
-              ({formatDelta(repDelta)})
+            {previousValue}{unit} &rarr; {currentValue}{unit}&nbsp;
+            <span style={{ color: deltaColor(delta) }}>
+              ({formatDelta(delta)}{unit})
             </span>
           </span>
         </div>
