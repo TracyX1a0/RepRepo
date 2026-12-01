@@ -73,7 +73,7 @@ export function SummaryPanel({ summary, onRestart, saveState, saveError, onRetry
         <div className="panel__error">
           <p>{saveError}</p>
           {onRetry && (
-            <button type="button" className="btn btn--primary" onClick={onRetry} style={{ marginTop: '8px' }}>
+            <button type="button" className="btn btn--primary" onClick={onRetry}>
               Retry
             </button>
           )}

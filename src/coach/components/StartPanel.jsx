@@ -1,4 +1,5 @@
 import { EXERCISE_CONFIGS } from '../../vision/index.js'
+import { isHoldExercise } from '../useCoachSession.js'
 
 const SETUP_TIPS = {
   squat: 'Stand side-on to the camera, about 2 m away, feet hip-width apart.',
@@ -16,6 +17,7 @@ export function StartPanel({ exercise, onExerciseChange, onStart, engine, engine
     <section className="panel" aria-labelledby="start-title">
       <h2 id="start-title" className="panel__title">Pick your exercise</h2>
 
+      <p className="eyebrow" aria-hidden="true">Exercise</p>
       <div className="exercise-picker" role="radiogroup" aria-label="Exercise">
         {Object.entries(EXERCISE_CONFIGS).map(([key, config]) => (
           <button
@@ -26,7 +28,13 @@ export function StartPanel({ exercise, onExerciseChange, onStart, engine, engine
             className={`exercise-picker__option${key === exercise ? ' is-selected' : ''}`}
             onClick={() => onExerciseChange(key)}
           >
-            {config.label}
+            <span className="exercise-picker__label">{config.label}</span>
+            <span
+              className={`exercise-picker__tag${isHoldExercise(key) ? ' exercise-picker__tag--hold' : ''}`}
+              aria-hidden="true"
+            >
+              {isHoldExercise(key) ? 'Hold timer' : 'Reps'}
+            </span>
           </button>
         ))}
       </div>

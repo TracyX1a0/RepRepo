@@ -29,9 +29,9 @@ export function HistoryPanel({ comparison, current, hold = false }) {
         <div className="history-panel__row">
           <span className="history-panel__label">{hold ? 'Held' : 'Reps'}</span>
           <span className="history-panel__values">
-            {previousValue}{unit} &rarr; {currentValue}{unit}&nbsp;
-            <span style={{ color: deltaColor(delta) }}>
-              ({formatDelta(delta)}{unit})
+            <span>{previousValue}{unit} &rarr; {currentValue}{unit}</span>
+            <span className={`diff ${deltaClass(delta)}`}>
+              {formatDelta(delta)}{hold ? 's' : ' reps'}
             </span>
           </span>
         </div>
@@ -39,9 +39,9 @@ export function HistoryPanel({ comparison, current, hold = false }) {
         <div className="history-panel__row">
           <span className="history-panel__label">Score</span>
           <span className="history-panel__values">
-            {prev.score} &rarr; {current.score}&nbsp;
-            <span style={{ color: deltaColor(scoreDelta) }}>
-              ({formatDelta(scoreDelta)})
+            <span>{prev.score} &rarr; {current.score}</span>
+            <span className={`diff ${deltaClass(scoreDelta)}`}>
+              {formatDelta(scoreDelta)}
             </span>
           </span>
         </div>
@@ -61,11 +61,11 @@ function formatDelta(n) {
   return '±0'
 }
 
-/** Colour-codes a delta value using existing CSS variables. */
-function deltaColor(n) {
-  if (n > 0) return 'var(--bolt)'
-  if (n < 0) return 'var(--danger)'
-  return 'var(--muted)'
+/** Picks the diff badge tone for a delta (styled in memory.css). */
+function deltaClass(n) {
+  if (n > 0) return 'diff--pos'
+  if (n < 0) return 'diff--neg'
+  return 'diff--zero'
 }
 
 /** Formats an ISO timestamp as a short date, e.g. "30 Nov 2026". */

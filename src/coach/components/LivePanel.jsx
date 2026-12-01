@@ -22,6 +22,18 @@ export function LivePanel({ exercise, status, live, elapsedSec, onStop }) {
   const hold = isHoldExercise(exercise)
   const phaseLabel = isCountdown ? 'Get ready' : hold ? holdLabel(live) : PHASE_LABELS[live.phase] ?? live.phase
   const meterLabel = hold ? 'Body line' : 'Depth'
+  // Badge tone only; the phase text and tracking logic are unchanged.
+  let phaseTone = 'neutral'
+  if (!isCountdown) {
+    if (hold) {
+      if (live.holding) phaseTone = 'good'
+      else if (live.fault === 'sag' || live.fault === 'pike') phaseTone = 'danger'
+    } else if (live.phase === 'bottom') {
+      phaseTone = 'good'
+    } else if (live.phase === 'descending' || live.phase === 'ascending') {
+      phaseTone = 'warn'
+    }
+  }
 
   return (
     <section className="panel panel--live" aria-label="Live session">
@@ -35,7 +47,7 @@ export function LivePanel({ exercise, status, live, elapsedSec, onStop }) {
         <span className="live__reps-label">{hold ? 'held' : 'reps'}</span>
       </div>
 
-      <div className="live__phase">{phaseLabel}</div>
+      <div className={`live__phase live__phase--${phaseTone}`}>{phaseLabel}</div>
 
       <div className="meter" aria-label={`${meterLabel} ${live.depthPercent} percent`}>
         <div className="meter__fill" style={{ width: `${live.depthPercent}%` }} />
@@ -52,7 +64,9 @@ export function LivePanel({ exercise, status, live, elapsedSec, onStop }) {
         </div>
         <div>
           <dt>Tracking</dt>
-          <dd>{live.isVisible ? 'Locked' : 'Lost'}</dd>
+          <dd className={`live__tracking live__tracking--${live.isVisible ? 'on' : 'off'}`}>
+            {live.isVisible ? 'Locked' : 'Lost'}
+          </dd>
         </div>
       </dl>
 
