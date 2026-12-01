@@ -1,49 +1,109 @@
 /* src/memory/memory.css
-   Styles for the HistoryPanel comparison block.
-   All colours use CSS variables from src/index.css. */
-
-/* ---------- History panel (session comparison delta) ---------- */
+   Styles for the HistoryPanel: a small Git-log style comparison with the
+   previous session. All values come from CSS variables in src/index.css. */
 
 .history-panel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 10px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .history-panel__heading {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-  letter-spacing: 0.03em;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }
 
+/* Commit list with a 1px timeline rail on the left */
 .history-panel__rows {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-3);
+  padding-left: 20px;
+}
+
+.history-panel__rows::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 12px;
+  bottom: 12px;
+  width: 1px;
+  background: var(--border-strong);
 }
 
 .history-panel__row {
+  position: relative;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.95rem;
+  gap: var(--space-1) var(--space-3);
+  font-size: 13px;
+}
+
+/* Commit node */
+.history-panel__row::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
 }
 
 .history-panel__label {
-  color: var(--muted);
-  font-weight: 600;
-  min-width: 60px;
+  min-width: 48px;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 .history-panel__values {
-  color: var(--text-h);
-  font-weight: 700;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* Git-style diff badge */
+.diff {
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.diff--pos {
+  background: var(--accent-good-tint);
+  color: var(--accent-good);
+}
+
+.diff--neg {
+  background: var(--accent-danger-tint);
+  color: var(--accent-danger);
+}
+
+.diff--zero {
+  background: var(--bg-inset);
+  color: var(--text-muted);
 }

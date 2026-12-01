@@ -1,25 +1,83 @@
 :root {
-  --bg: #0c0e0b;
-  --surface: #151913;
-  --surface-2: #1d2219;
-  --border: #2a3125;
-  --text: #b9c2b0;
-  --text-h: #f1f5ec;
-  --muted: #7d8775;
-  --bolt: #a6ff4d;
-  --bolt-dim: rgba(166, 255, 77, 0.14);
-  --hint: #c3a6ff;
-  --hint-dim: rgba(195, 166, 255, 0.16);
-  --danger: #ff6b5b;
-  --warn: #ffc94d;
-  --radius: 16px;
+  /* Surfaces */
+  --bg-canvas: #08090a;
+  --bg-surface: #111214;
+  --bg-surface-hover: #17181c;
+  --bg-inset: #0c0d0f;
 
-  --sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, 'SF Mono', Consolas, monospace;
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
 
-  font: 16px/1.5 var(--sans);
-  color: var(--text);
-  background: var(--bg);
+  /* Text */
+  --text-primary: #f7f8f8;
+  --text-secondary: #8a8f98;
+  --text-muted: #5c616a;
+
+  /* Semantic colors: every hue carries meaning */
+  --accent-good: #22c55e;
+  --accent-warn: #f59e0b;
+  --accent-danger: #ef4444;
+  --accent-good-tint: rgba(34, 197, 94, 0.12);
+  --accent-warn-tint: rgba(245, 158, 11, 0.12);
+  --accent-danger-tint: rgba(239, 68, 68, 0.12);
+  --accent-danger-border: rgba(239, 68, 68, 0.4);
+
+  /* Primary action */
+  --cta-bg: #f7f8f8;
+  --cta-text: #08090a;
+  --cta-hover: #ffffff;
+
+  /* Overlay on top of the camera */
+  --scrim: rgba(8, 9, 10, 0.72);
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Spacing (8px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Layout */
+  --header-height: 58px;
+
+  /* Start screen polish */
+  --text-tagline: #a1a1aa;
+  --text-brand-soft: #a1a1aa;
+  --text-checklist: #9ca3af;
+  --tile-bg: #16181c;
+  --tile-bg-hover: #1d2026;
+  --tile-border: rgba(255, 255, 255, 0.12);
+  --tile-border-hover: rgba(255, 255, 255, 0.24);
+  --tile-text: #ededef;
+  --tile-tag: #7b818c;
+  --tile-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --tile-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 10px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --dot-grid: rgba(255, 255, 255, 0.06);
+  --transition-tile:
+    background-color 160ms var(--ease), border-color 160ms var(--ease),
+    box-shadow 160ms var(--ease), transform 160ms var(--ease), color 160ms ease;
+
+  /* Type */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-ui:
+    background-color 180ms var(--ease), border-color 180ms var(--ease),
+    transform 140ms var(--ease), color 180ms ease;
+
+  font: 400 15px/1.5 var(--font-sans);
+  color: var(--text-secondary);
+  background: var(--bg-canvas);
   color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -34,9 +92,7 @@
 body {
   margin: 0;
   min-height: 100svh;
-  background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(166, 255, 77, 0.07), transparent 60%),
-    var(--bg);
+  background: var(--bg-canvas);
 }
 
 h1,
@@ -47,4 +103,227 @@ p {
 
 button {
   font: inherit;
+}
+
+/* Category / eyebrow label */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Live numbers never jitter */
+.mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Start screen and header polish ----------
+   Prefixed with .app so these win over the component rules in
+   coach/coach.css, which is loaded after this file. */
+
+/* Page depth: faint dot grid anchored to the bottom-left of the viewport */
+body::before {
+  content: '';
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 560px;
+  height: 380px;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(var(--dot-grid) 1.25px, transparent 1.75px);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(ellipse at bottom left, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse at bottom left, #000 0%, transparent 70%);
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+}
+
+/* Wordmark */
+.app .brand {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.app .brand::before {
+  display: none;
+}
+
+.app .brand__accent {
+  font-weight: 500;
+  color: var(--text-brand-soft);
+}
+
+.brand__icon {
+  flex: none;
+  margin-right: 10px;
+}
+
+.brand__icon-line {
+  stroke: var(--text-primary);
+}
+
+.brand__icon-node {
+  fill: var(--text-primary);
+}
+
+.brand__icon-node--good {
+  fill: var(--accent-good);
+}
+
+.app .app__tagline {
+  color: var(--text-tagline);
+}
+
+/* Exercise tiles */
+.app .exercise-picker__option {
+  min-height: 72px;
+  background-color: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  box-shadow: var(--tile-shadow);
+  color: var(--tile-text);
+  transition: var(--transition-tile);
+}
+
+.app .exercise-picker__option:hover {
+  background-color: var(--tile-bg-hover);
+  border-color: var(--tile-border-hover);
+  box-shadow: var(--tile-shadow-hover);
+  color: var(--tile-text);
+  transform: translateY(-1px);
+}
+
+.app .exercise-picker__option.is-selected {
+  background-color: color-mix(in srgb, var(--accent-good) 8%, var(--tile-bg));
+  border-color: var(--text-primary);
+  box-shadow: var(--tile-shadow), 0 0 0 0.5px var(--text-primary);
+}
+
+.app .exercise-picker__option.is-selected:hover {
+  background-color: color-mix(in srgb, var(--accent-good) 8%, var(--tile-bg-hover));
+  border-color: var(--text-primary);
+}
+
+.app .exercise-picker__option:active {
+  transform: scale(0.98);
+}
+
+.app .exercise-picker__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tile-text);
+}
+
+.app .exercise-picker__option.is-selected .exercise-picker__label {
+  color: var(--text-primary);
+}
+
+.app .exercise-picker__tag {
+  font-size: 10px;
+  color: var(--tile-tag);
+}
+
+.app .exercise-picker__option .exercise-picker__tag--hold {
+  color: color-mix(in srgb, var(--accent-good) 65%, var(--tile-tag));
+}
+
+.app .exercise-picker__option.is-selected .exercise-picker__tag {
+  color: var(--tile-tag);
+}
+
+.app .exercise-picker__option.is-selected .exercise-picker__tag--hold {
+  color: color-mix(in srgb, var(--accent-good) 65%, var(--tile-tag));
+}
+
+/* Readiness checklist */
+.app .checklist li {
+  color: var(--text-checklist);
+}
+
+/* Primary button */
+.app .btn--primary {
+  font-weight: 600;
+  transition: var(--transition-tile);
+}
+
+.app .btn--primary:hover:not(:disabled) {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-1px);
+}
+
+.app .btn--primary:active:not(:disabled) {
+  box-shadow: none;
+  transform: scale(0.985);
+}
+
+/* Webcam column and the status strip beneath the camera */
+.app__stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.app__stage-col > .stage {
+  flex: none;
+}
+
+.stage-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 14px;
+  margin: 0;
+  padding: 10px 14px;
+  list-style: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-inset);
+}
+
+.stage-strip__graphic {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.stage-strip__pulse {
+  stroke: var(--text-muted);
+}
+
+.stage-strip__node {
+  fill: var(--text-muted);
+}
+
+.stage-strip__node--good {
+  fill: var(--accent-good);
+}
+
+.stage-strip__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.stage-strip__item::before {
+  content: '';
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--text-muted);
 }
