@@ -1,0 +1,49 @@
+/* src/memory/memory.css
+   Styles for the HistoryPanel comparison block.
+   All colours use CSS variables from src/index.css. */
+
+/* ---------- History panel (session comparison delta) ---------- */
+
+.history-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.history-panel__heading {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.history-panel__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.history-panel__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.history-panel__label {
+  color: var(--muted);
+  font-weight: 600;
+  min-width: 60px;
+}
+
+.history-panel__values {
+  color: var(--text-h);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--mono);
+}
