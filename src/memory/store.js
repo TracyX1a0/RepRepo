@@ -9,7 +9,7 @@
 import git from 'isomorphic-git'
 
 // Fields that are written to disk — exactly the SessionRecord schema.
-const SESSION_FIELDS = ['version', 'exercise', 'reps', 'mistakes', 'score', 'startedAt', 'durationSec']
+const SESSION_FIELDS = ['version', 'exercise', 'reps', 'holdSec', 'mistakes', 'score', 'startedAt', 'durationSec']
 
 // ---------------------------------------------------------------------------
 // openRepo

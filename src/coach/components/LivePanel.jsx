@@ -1,5 +1,6 @@
 import { EXERCISE_CONFIGS } from '../../vision/index.js'
 import { formatDuration } from '../session.js'
+import { isHoldExercise } from '../useCoachSession.js'
 
 const PHASE_LABELS = {
   standing: 'Ready',
@@ -8,9 +9,19 @@ const PHASE_LABELS = {
   ascending: 'Coming up',
 }
 
+function holdLabel(live) {
+  if (live.holding) return 'Holding'
+  if (live.fault === 'sag') return 'Hips too low'
+  if (live.fault === 'pike') return 'Hips too high'
+  return 'Get into position'
+}
+
 export function LivePanel({ exercise, status, live, elapsedSec, onStop }) {
   const label = EXERCISE_CONFIGS[exercise]?.label ?? 'Squats'
   const isCountdown = status === 'countdown'
+  const hold = isHoldExercise(exercise)
+  const phaseLabel = isCountdown ? 'Get ready' : hold ? holdLabel(live) : PHASE_LABELS[live.phase] ?? live.phase
+  const meterLabel = hold ? 'Body line' : 'Depth'
 
   return (
     <section className="panel panel--live" aria-label="Live session">
@@ -20,23 +31,23 @@ export function LivePanel({ exercise, status, live, elapsedSec, onStop }) {
       </div>
 
       <div className="live__reps" aria-live="polite">
-        <span className="live__reps-number">{live.reps}</span>
-        <span className="live__reps-label">reps</span>
+        <span className="live__reps-number">{hold ? formatDuration(live.holdSec) : live.reps}</span>
+        <span className="live__reps-label">{hold ? 'held' : 'reps'}</span>
       </div>
 
-      <div className="live__phase">{isCountdown ? 'Get ready' : PHASE_LABELS[live.phase] ?? live.phase}</div>
+      <div className="live__phase">{phaseLabel}</div>
 
-      <div className="meter" aria-label={`Depth ${live.depthPercent} percent`}>
+      <div className="meter" aria-label={`${meterLabel} ${live.depthPercent} percent`}>
         <div className="meter__fill" style={{ width: `${live.depthPercent}%` }} />
       </div>
       <div className="meter__caption">
-        <span>Depth</span>
+        <span>{meterLabel}</span>
         <span>{live.depthPercent}%</span>
       </div>
 
       <dl className="live__stats">
         <div>
-          <dt>Joint angle</dt>
+          <dt>{hold ? 'Body angle' : 'Joint angle'}</dt>
           <dd>{live.primaryAngle !== null ? `${live.primaryAngle}°` : '--'}</dd>
         </div>
         <div>

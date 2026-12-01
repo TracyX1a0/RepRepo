@@ -24,3 +24,5 @@ export { EXERCISE_CONFIGS, analyzeExercisePose } from './exerciseAnalysis.js';
 export { createRepCounter } from './repCounter.js';
 
 export { drawPoseOverlay } from './poseOverlay.js';
+
+export { analyzePlankPose, createHoldTimer } from './holdAnalysis.js';
