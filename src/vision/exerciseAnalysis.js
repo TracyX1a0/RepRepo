@@ -25,6 +25,29 @@ export const EXERCISE_CONFIGS = {
     bottomAngle: 50,
     baselineAngle: 165,
   },
+  lunge: {
+    label: "Lunges",
+    leftJoints: [23, 25, 27],
+    rightJoints: [24, 26, 28],
+    startAngle: 160,
+    bottomAngle: 100,
+    baselineAngle: 170,
+  },
+  crunch: {
+    label: "Crunches",
+    leftJoints: [11, 23, 25],
+    rightJoints: [12, 24, 26],
+    startAngle: 120,
+    bottomAngle: 100,
+    baselineAngle: 130,
+  },
+  plank: {
+    label: "Plank",
+    mode: "hold",
+    leftJoints: [11, 23, 27],
+    rightJoints: [12, 24, 28],
+    straightAngle: 160,
+  },
 };
 
 /**

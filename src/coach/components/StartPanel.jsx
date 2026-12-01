@@ -4,6 +4,9 @@ const SETUP_TIPS = {
   squat: 'Stand side-on to the camera, about 2 m away, feet hip-width apart.',
   pushup: 'Put the camera at floor level, side-on, so your whole body fits.',
   curl: 'Stand side-on with your working arm closest to the camera.',
+  lunge: 'Stand side-on, about 2.5 m away, so both legs stay in view as you step forward.',
+  crunch: 'Lie on your back side-on to the camera, knees bent, camera at floor level.',
+  plank: 'Camera at floor level, side-on, with your whole body from head to heels in view.',
 }
 
 export function StartPanel({ exercise, onExerciseChange, onStart, engine, engineError, isVisible }) {
