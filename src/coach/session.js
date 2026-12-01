@@ -5,13 +5,14 @@
  * the `onSessionEnd(record)` callback. Progress Memory saves it as a JSON file
  * and commits it. Only numbers are stored: never video or images.
  *
- * @typedef {{type: 'shallow'|'tooFast', t: number, rep: number}} SessionMistake
+ * @typedef {{type: 'shallow'|'tooFast'|'sag'|'pike', t: number, rep: number}} SessionMistake
  *   t: seconds since the session started; rep: reps completed when it happened
  *
  * @typedef {{
  *   version: 1,
  *   exercise: string,
  *   reps: number,
+ *   holdSec: number,
  *   mistakes: SessionMistake[],
  *   score: number,
  *   startedAt: string,
@@ -20,11 +21,12 @@
  */
 
 /** @returns {SessionRecord} */
-export function buildSessionRecord({ exercise, reps, mistakes, score, startedAt, durationSec }) {
+export function buildSessionRecord({ exercise, reps, mistakes, score, startedAt, durationSec, holdSec = 0 }) {
   return {
     version: 1,
     exercise,
     reps,
+    holdSec,
     mistakes: mistakes.map(({ type, t, rep }) => ({ type, t, rep })),
     score,
     startedAt,

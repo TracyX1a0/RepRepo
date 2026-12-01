@@ -26,6 +26,14 @@ export const CUES = {
     shallow: 'Curl all the way up and squeeze.',
     tooFast: 'Slow down. No swinging.',
   },
+  lunge: {
+    shallow: 'Drop your back knee closer to the floor.',
+    tooFast: 'Slow down. Control each lunge.',
+  },
+  crunch: {
+    shallow: 'Lift your shoulders higher off the floor.',
+    tooFast: 'Slow down. Squeeze at the top.',
+  },
 }
 
 export const OUT_OF_FRAME_CUE = 'Step back so I can see your whole body.'
@@ -34,6 +42,8 @@ export const MISTAKE_LABELS = {
   shallow: 'Partial rep',
   tooFast: 'Rushed rep',
   outOfFrame: 'Out of frame',
+  sag: 'Hips sagging',
+  pike: 'Hips too high',
 }
 
 /**
