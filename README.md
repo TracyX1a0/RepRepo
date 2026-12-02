@@ -2,7 +2,7 @@
 
 An AI workout assistant that uses your camera to check your form, gives real-time voice feedback, and saves each session as a Git commit so you can track and compare your progress.
 
-**Live demo:** https://reprepo.vercel.app (use desktop Chrome, allow the camera, and turn the sound on)
+**Live demo:** https://rep-repo.vercel.app (use desktop Chrome, allow the camera, and turn the sound on)
 
 Built for **Kiroween 2026, Frankenstein track**. RepRepo stitches three unrelated technologies into one app:
 
