@@ -85,9 +85,9 @@ The `.kiro` folder is part of the repo on purpose.
 
 ## Team
 
-- Affan: vision engine
-- Mingxuan (Caleb) Kang: coach interface and exercise library
-- Tracy: progress memory
+- Affan Akbar: vision engine
+- Mingxuan Kang: coach interface and exercise library
+- Yuechen Xiao: progress memory
 
 ## License
 
